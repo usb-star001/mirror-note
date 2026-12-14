@@ -25,11 +25,20 @@ NOTE = (
 
 
 def main() -> None:
+    # Self-check against the kit gate before writing: UTF-8 text of
+    # 1-140 characters, a single line, not only white space.
     assert 1 <= len(NOTE) <= 140, "note must be 1-140 characters"
+    assert NOTE.strip() == NOTE and NOTE != "", "note must not be blank"
+    assert "\n" not in NOTE and "\r" not in NOTE, "note must be one line"
     out_dir = "/output"
     os.makedirs(out_dir, exist_ok=True)
-    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
+    path = os.path.join(out_dir, "entry.txt")
+    with open(path, "w", encoding="utf-8") as f:
         f.write(NOTE)
+    # Round-trip check: what the judge reads is what is on disk.
+    with open(path, encoding="utf-8") as f:
+        written = f.read()
+    assert written == NOTE, "entry.txt does not hold the note"
     print(NOTE)
 
 
